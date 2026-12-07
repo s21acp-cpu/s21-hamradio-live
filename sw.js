@@ -1,9 +1,9 @@
-const CACHE_NAME = "s21-hamradio-live-v1";
+const CACHE_NAME = "s21-hamradio-live-v2-station";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./assets/styles.css",
-  "./assets/app.js",
+  "./assets/styles.css?v=2",
+  "./assets/app.js?v=2",
   "./assets/favicon.svg",
   "./manifest.webmanifest",
   "./assets/icon-192.png",
@@ -17,7 +17,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("s21-hamradio-live-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });

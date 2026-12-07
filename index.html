@@ -11,11 +11,33 @@
   <title>S21 HamRadio Live</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./assets/styles.css">
-  <script src="./assets/app.js" defer></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=2">
+  <script src="./assets/app.js?v=2" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <section id="station-gate" class="station-gate" aria-labelledby="station-heading">
+  <div class="station-card">
+    <div class="station-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 25h7l4-10 7 19 5-13 3 4h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>S21 HamRadio Live</strong><small>AMATEUR RADIO MONITORING</small></div></div>
+    <h1 id="station-heading">Station Setup</h1>
+    <p>Enter your own callsign and station location to open the dashboard.</p>
+    <form id="station-form" autocomplete="off" novalidate>
+      <label for="station-call">Your callsign <span>*</span></label>
+      <input id="station-call" type="text" placeholder="Enter your callsign" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <fieldset class="station-method"><legend>Station location <span>*</span></legend>
+        <label><input type="radio" id="method-grid" name="location-method" value="grid" checked> Maidenhead grid locator</label>
+        <label><input type="radio" id="method-coords" name="location-method" value="coords"> Latitude &amp; longitude</label>
+      </fieldset>
+      <div id="grid-fields"><label for="station-grid">Grid locator</label><input id="station-grid" type="text" placeholder="e.g. OL72, OL72AB, OL72AB12" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>4, 6 or 8 characters. Coordinates are estimated at the grid's centre.</small></div>
+      <div id="coord-fields" class="hidden"><div class="coord-grid"><div><label for="station-lat">Latitude (°)</label><input id="station-lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 29.50" autocomplete="off"></div><div><label for="station-lon">Longitude (°)</label><input id="station-lon" type="number" step="any" min="-180" max="180" placeholder="e.g. 121.50" autocomplete="off"></div></div><small>Decimal degrees. North/east positive; south/west negative.</small></div>
+      <p class="station-error" id="station-error" role="alert" hidden></p>
+      <div class="station-privacy"><strong>Session-only privacy</strong><p>Your callsign, grid and coordinates stay in this page's memory. They are not sent to our server or saved in browser storage. Reloading or leaving the page ends your session. External data providers and links may receive normal connection information.</p></div>
+      <button type="submit" class="station-enter">Enter Dashboard <span aria-hidden="true">→</span></button>
+    </form>
+    <noscript>JavaScript is required to use this dashboard.</noscript>
+    <small class="station-bottom">No account · No password · No registration</small>
+  </div>
+</section>
+<div class="app-shell hidden" id="dashboard-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="S21 HamRadio Live home">
         <span class="brand-mark" aria-hidden="true">
@@ -36,6 +58,7 @@
           <span class="status-dot"></span>
           <span id="connection-label">Connecting</span>
         </div>
+        <button class="filter-button" id="end-session" type="button">End Session</button>
         <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">☼</button>
         <button class="install-button" id="install-button" type="button" hidden>＋ Install App</button>
       </div>
@@ -48,7 +71,7 @@
           <h1>S21 HamRadio <span>Live</span></h1>
           <p>Global DX activity, portable operations and space-weather conditions in one place.</p>
           <div class="hero-tags">
-            <span class="call-tag">OPERATOR <b>S21ACP</b></span>
+            <span class="call-tag">OPERATOR <b id="operator-call">—</b></span><span class="hero-tag" id="operator-grid">GRID —</span><span class="hero-tag" id="operator-coords">LOCATION —</span>
             <span class="hero-tag">DX · POTA · SOTA · PROPAGATION</span>
           </div>
         </div>
@@ -245,7 +268,7 @@
     </main>
 
     <footer class="footer">
-      <div class="footer-brand"><span class="footer-mark">S21</span><div><b>S21 HamRadio Live</b><small>Personal amateur radio dashboard · Operator S21ACP</small></div></div>
+      <div class="footer-brand"><span class="footer-mark">S21</span><div><b>S21 HamRadio Live</b><small>Amateur radio dashboard · Station details are session-only</small></div></div>
       <div class="footer-right"><span>Data is supplied by independent third-party services.</span><span>© <span id="year"></span> S21 HamRadio Live</span></div>
     </footer>
   </div>

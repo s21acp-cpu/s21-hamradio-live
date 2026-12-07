@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg';
 const S={station:null,version:0,tab:'overview',spots:[],geo:[],bands:new Set(),modes:new Set(),favorites:new Set(),cal:{},satellites:[],sat:null,zoom:1,loads:{},timers:[]};
-const FEED='/.netlify/functions/feed?type=';
+const FEED=location.hostname.endsWith('.netlify.app')?'/.netlify/functions/feed?type=':'/api/feed?type=';
 const num=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
 const text=(v,d='—')=>v===null||v===undefined||v===''?d:String(v);
 const fmt=(v,n=1)=>num(v)===null?'—':Number(v).toFixed(n);

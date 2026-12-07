@@ -10,8 +10,10 @@ const feeds={
  scales:[NOAA+'products/noaa-scales.json',300,'application/json'],
  xray:[NOAA+'json/goes/primary/xrays-6-hour.json',300,'application/json'],
  flares:[NOAA+'json/goes/primary/xray-flares-latest.json',300,'application/json'],
+ amateur:['https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=json',7200,'application/json'],
  satellites:['https://db.satnogs.org/api/tle/?format=json',7200,'application/json'],
- orbitlib:['https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js',86400,'application/javascript']
+ transmitters:['https://db.satnogs.org/api/transmitters/?format=json',21600,'application/json'],
+ orbitlib:['https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js',86400,'application/javascript']
 };
 // Cloudflare Pages Functions: /api/feed?type=<public feed>.
 // No station information is accepted, forwarded or cached.
@@ -30,7 +32,7 @@ export async function onRequest(context) {
   const cache=globalThis.caches?.default;
   if(cache) {try {const hit=await cache.match(key);if(hit) return hit;}catch(_) {}}
   try {
-    const response=await fetch(upstream,{headers:{'User-Agent':'S21-HamRadio-Live/4.0','Accept':mime},signal:AbortSignal.timeout(12000)});
+    const response=await fetch(upstream,{headers:{'User-Agent':'S21-HamRadio-Live/5.0','Accept':mime},signal:AbortSignal.timeout(12000)});
     if(!response.ok) return error(502,'Provider temporarily unavailable');
     if(Number(response.headers.get('Content-Length'))>12000000) return error(502,'Provider feed too large');
     const body=await response.text();

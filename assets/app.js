@@ -17,7 +17,9 @@
     lastSpotUpdate: null,
     solar: null,
     installPrompt: null,
-    toastTimer: null
+    toastTimer: null,
+    station: null,
+    dataStarted: false
   };
 
   const $ = (selector) => document.querySelector(selector);
@@ -512,6 +514,168 @@
     $("#callsign-form").addEventListener("submit", handleLookup);
   }
 
+  /* ---------- Station session (kept in memory only, never stored) ---------- */
+
+  function normalizeCallsign(value) {
+    return String(value || "").trim().toUpperCase().replace(/\s+/g, "");
+  }
+
+  function isValidCallsign(call) {
+    return call.length >= 3 && call.length <= 24 &&
+      /^[A-Z0-9]+(\/[A-Z0-9]+)*$/.test(call) && /[A-Z]/.test(call) && /[0-9]/.test(call);
+  }
+
+  function gridToLatLon(grid) {
+    const g = String(grid || "").trim().toUpperCase();
+    if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(g)) return null;
+    const A = "A".charCodeAt(0);
+    let lon = (g.charCodeAt(0) - A) * 20 - 180 + Number(g[2]) * 2;
+    let lat = (g.charCodeAt(1) - A) * 10 - 90 + Number(g[3]);
+    let lonSize = 2;
+    let latSize = 1;
+    if (g.length >= 6) {
+      lonSize = 5 / 60;
+      latSize = 2.5 / 60;
+      lon += (g.charCodeAt(4) - A) * lonSize;
+      lat += (g.charCodeAt(5) - A) * latSize;
+    }
+    if (g.length === 8) {
+      lonSize = 0.5 / 60;
+      latSize = 0.25 / 60;
+      lon += Number(g[6]) * lonSize;
+      lat += Number(g[7]) * latSize;
+    }
+    return { grid: g, lat: lat + latSize / 2, lon: lon + lonSize / 2 };
+  }
+
+  function latLonToGrid(lat, lon) {
+    const A = "A".charCodeAt(0);
+    let x = Math.min(Math.max(lon + 180, 0), 359.999999);
+    let y = Math.min(Math.max(lat + 90, 0), 179.999999);
+    const f1 = Math.floor(x / 20);
+    const f2 = Math.floor(y / 10);
+    x -= f1 * 20;
+    y -= f2 * 10;
+    const d1 = Math.floor(x / 2);
+    const d2 = Math.floor(y);
+    x -= d1 * 2;
+    y -= d2;
+    const s1 = Math.min(23, Math.floor(x / (5 / 60)));
+    const s2 = Math.min(23, Math.floor(y / (2.5 / 60)));
+    return String.fromCharCode(A + f1, A + f2) + d1 + d2 + String.fromCharCode(A + s1, A + s2);
+  }
+
+  function formatCoords(lat, lon) {
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lon >= 0 ? "E" : "W";
+    return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
+  }
+
+  function showStationError(message) {
+    const error = $("#station-error");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  function updateLocationMethod() {
+    const useCoords = $("#method-coords").checked;
+    $("#grid-fields").classList.toggle("hidden", useCoords);
+    $("#coord-fields").classList.toggle("hidden", !useCoords);
+    showStationError("");
+  }
+
+  function readStationForm() {
+    const call = normalizeCallsign($("#station-call").value);
+    if (!call) return { error: "Enter your callsign.", focus: "#station-call" };
+    if (!isValidCallsign(call)) {
+      return { error: "Enter a valid callsign using letters, numbers and an optional “/” (e.g. S21ACP or S21ACP/P).", focus: "#station-call" };
+    }
+
+    if ($("#method-coords").checked) {
+      const latRaw = $("#station-lat").value.trim();
+      const lonRaw = $("#station-lon").value.trim();
+      const lat = Number(latRaw);
+      const lon = Number(lonRaw);
+      if (latRaw === "" || !Number.isFinite(lat) || lat < -90 || lat > 90) {
+        return { error: "Latitude must be a number between -90 and 90.", focus: "#station-lat" };
+      }
+      if (lonRaw === "" || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+        return { error: "Longitude must be a number between -180 and 180.", focus: "#station-lon" };
+      }
+      return { station: { call, lat, lon, grid: latLonToGrid(lat, lon), method: "coords" } };
+    }
+
+    const gridRaw = $("#station-grid").value.trim();
+    if (!gridRaw) return { error: "Enter your Maidenhead grid locator.", focus: "#station-grid" };
+    const located = gridToLatLon(gridRaw);
+    if (!located) {
+      return { error: "Grid locator must be 4, 6 or 8 characters, e.g. OL72, OL72AB or OL72AB12.", focus: "#station-grid" };
+    }
+    return { station: { call, lat: located.lat, lon: located.lon, grid: located.grid, method: "grid" } };
+  }
+
+  function renderStation() {
+    const station = state.station;
+    const coordsTag = $("#operator-coords");
+    $("#operator-call").textContent = station ? station.call : "—";
+    $("#operator-grid").textContent = station ? `GRID ${station.grid}` : "GRID —";
+    coordsTag.textContent = station
+      ? `${station.method === "grid" ? "≈ " : ""}${formatCoords(station.lat, station.lon)}`
+      : "LOCATION —";
+    coordsTag.title = station && station.method === "grid" ? "Estimated at the centre of the grid square" : "";
+  }
+
+  function handleStationSubmit(event) {
+    event.preventDefault();
+    const result = readStationForm();
+    if (result.error) {
+      showStationError(result.error);
+      const field = $(result.focus);
+      if (field) field.focus();
+      return;
+    }
+    showStationError("");
+    state.station = result.station;
+    renderStation();
+    $("#station-gate").classList.add("hidden");
+    $("#dashboard-shell").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    startDataFeeds();
+    showToast(`Welcome, ${state.station.call}`);
+  }
+
+  function endSession() {
+    state.station = null;
+    renderStation();
+    $("#station-form").reset();
+    updateLocationMethod();
+    $("#dashboard-shell").classList.add("hidden");
+    $("#station-gate").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    $("#station-call").focus();
+    showToast("Session ended. Station details cleared.");
+  }
+
+  function setupStation() {
+    $("#station-form").addEventListener("submit", handleStationSubmit);
+    $$('input[name="location-method"]').forEach((input) => input.addEventListener("change", updateLocationMethod));
+    ["#station-call", "#station-grid", "#station-lat", "#station-lon"].forEach((selector) => {
+      $(selector).addEventListener("input", () => showStationError(""));
+    });
+    $("#end-session").addEventListener("click", endSession);
+    updateLocationMethod();
+    $("#station-call").focus();
+  }
+
+  function startDataFeeds() {
+    if (state.dataStarted) return;
+    state.dataStarted = true;
+    loadSpots();
+    loadSolar();
+    setInterval(() => loadSpots(false), 60000);
+    setInterval(() => loadSolar(false), 5 * 60 * 1000);
+  }
+
   function registerServiceWorker() {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", () => {
@@ -524,12 +688,9 @@
     setupTheme();
     setupEvents();
     setupInstallPrompt();
+    setupStation();
     updateClocks();
     setInterval(updateClocks, 1000);
-    loadSpots();
-    loadSolar();
-    setInterval(() => loadSpots(false), 60000);
-    setInterval(() => loadSolar(false), 5 * 60 * 1000);
     registerServiceWorker();
   }
 

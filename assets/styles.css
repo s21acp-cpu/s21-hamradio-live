@@ -276,3 +276,57 @@ a:hover { text-decoration: underline; }
   .resource-grid { grid-template-columns: 1fr 1fr; }
   .resource-card p { font-size: 8px; }
 }
+
+/* ---------- Station setup gate ---------- */
+.station-gate {
+  min-height: 100vh; display: grid; place-items: center; padding: 32px 16px;
+  background: radial-gradient(ellipse at 20% 0%, rgba(101,194,139,.14), transparent 50%),
+              radial-gradient(ellipse at 85% 100%, rgba(76,151,194,.12), transparent 45%), var(--bg);
+}
+.station-card {
+  width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 20px; padding: 28px 28px 22px; box-shadow: var(--shadow);
+}
+.station-brand { display: flex; align-items: center; gap: 12px; }
+.station-brand div { display: grid; gap: 2px; }
+.station-brand strong { font-size: 15px; letter-spacing: -.4px; }
+.station-brand small { font-size: 9px; letter-spacing: 1.65px; color: var(--muted); font-weight: 800; }
+.station-card h1 { margin: 24px 0 6px; font-size: 26px; letter-spacing: -1px; }
+.station-card > p { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+#station-form { display: grid; gap: 8px; }
+#station-form label, .station-method legend { font-size: 11px; font-weight: 800; color: var(--text); }
+#station-form label span, .station-method legend span { color: var(--danger); }
+#station-form input[type="text"], #station-form input[type="number"] {
+  width: 100%; height: 42px; padding: 0 12px; margin-top: 6px; border-radius: 10px;
+  background: var(--bg-soft); color: var(--text); border: 1px solid var(--line); outline: 0; font-size: 14px;
+}
+#station-form input[type="text"] { text-transform: uppercase; font-family: "DM Mono", monospace; letter-spacing: .5px; }
+#station-form input::placeholder { text-transform: none; color: var(--muted-2); font-family: "Manrope", sans-serif; letter-spacing: 0; }
+#station-form input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(155,225,93,.14); }
+#station-form small { display: block; margin-top: 6px; color: var(--muted-2); font-size: 11px; line-height: 1.5; }
+.station-method { border: 0; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.station-method legend { padding: 0; margin-bottom: 8px; }
+.station-method label { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); cursor: pointer; font-weight: 600 !important; }
+.station-method label:has(input:checked) { border-color: var(--green); background: rgba(155,225,93,.07); }
+.station-method input { accent-color: var(--green); margin: 0; }
+.coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.station-error { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 12px; color: var(--danger); background: rgba(255,130,124,.09); border: 1px solid rgba(255,130,124,.3); }
+.station-error[hidden] { display: none; }
+.station-privacy { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(108,199,239,.07); border: 1px solid rgba(108,199,239,.2); }
+.station-privacy strong { font-size: 11px; color: var(--blue); }
+.station-privacy p { margin: 5px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.station-enter {
+  margin-top: 8px; height: 46px; border: 0; border-radius: 11px; cursor: pointer;
+  background: var(--green); color: #102016; font-size: 14px; font-weight: 800; transition: .18s ease;
+}
+.station-enter:hover { filter: brightness(1.07); }
+.station-enter:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.station-card noscript { display: block; margin-top: 12px; color: var(--danger); font-size: 12px; }
+.station-bottom { display: block; text-align: center; margin-top: 16px; color: var(--muted-2); font-size: 10px; letter-spacing: .5px; }
+#end-session { padding: 10px 12px; font-size: 10px; }
+#end-session:hover { border-color: var(--danger); color: var(--danger); }
+@media (max-width: 700px) {
+  .station-card { padding: 22px 18px 18px; border-radius: 16px; }
+  .station-card h1 { font-size: 23px; }
+  #end-session { flex: 0 0 auto; padding: 8px 9px; font-size: 9px; }
+}

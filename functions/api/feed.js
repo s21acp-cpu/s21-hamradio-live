@@ -30,7 +30,7 @@ export async function onRequest(context) {
   const cache=globalThis.caches?.default;
   if(cache) {try {const hit=await cache.match(key);if(hit) return hit;}catch(_) {}}
   try {
-    const response=await fetch(upstream,{headers:{'User-Agent':'S21-HamRadio-Live/3.3','Accept':mime},signal:AbortSignal.timeout(12000)});
+    const response=await fetch(upstream,{headers:{'User-Agent':'S21-HamRadio-Live/4.0','Accept':mime},signal:AbortSignal.timeout(12000)});
     if(!response.ok) return error(502,'Provider temporarily unavailable');
     if(Number(response.headers.get('Content-Length'))>12000000) return error(502,'Provider feed too large');
     const body=await response.text();

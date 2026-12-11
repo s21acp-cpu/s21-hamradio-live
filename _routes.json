@@ -1,7 +1,1 @@
-{
-  "version": 1,
-  "include": [
-    "/api/feed"
-  ],
-  "exclude": []
-}
+{"version": 1, "include": ["/api/feed", "/api/voacap", "/api/health"], "exclude": []}

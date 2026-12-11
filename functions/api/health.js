@@ -1,0 +1,2 @@
+// Configuration metadata only; never expose URLs, token values, profile or user data.
+export function onRequest({request,env={}}){const method=request.method;return new Response(JSON.stringify(method==='GET'?{release:'6.0.0',oscarReception:Boolean(env.OSCARWATCH_FEED_URL),voacap:Boolean(env.VOACAP_ENGINE_URL&&env.VOACAP_BANDS)}:{error:'Use GET'}),{status:method==='GET'?200:405,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
